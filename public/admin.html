@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Гости · Мария & Максим</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Marck+Script&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root { --olive:#5d6631; --olive-deep:#4a5226; --milk:#f6f1e7; --paper:#fbf8f2; --ink:#3f4520; --muted:#7a7566; --line:#e4dccb; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:'Montserrat',system-ui,sans-serif; font-weight:300; color:var(--ink); background:var(--milk); font-size:14px; }
+    header { background:var(--olive); color:var(--milk); padding:28px 20px 22px; text-align:center; }
+    header h1 { font-family:'Cormorant Garamond',serif; font-weight:400; font-size:34px; margin:0; letter-spacing:.03em; }
+    header p { font-family:'Marck Script',cursive; font-size:20px; margin:0; opacity:.85; }
+    .wrap { max-width:1100px; margin:0 auto; padding:24px 16px 60px; }
+    .login { max-width:320px; margin:60px auto; text-align:center; }
+    .login input { width:100%; padding:12px; font:inherit; font-size:16px; border:1px solid var(--line); background:var(--paper); margin:12px 0; }
+    button, .btn { font-family:'Cormorant Garamond',serif; font-size:17px; background:var(--olive); color:var(--milk); border:0; padding:10px 22px; cursor:pointer; text-decoration:none; display:inline-block; }
+    button:hover, .btn:hover { background:var(--olive-deep); }
+    .btn--ghost { background:transparent; color:var(--olive); border:1px solid var(--olive); }
+    .btn--ghost:hover { color:var(--milk); }
+    .err { color:#a2452a; min-height:1.4em; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:22px; }
+    .stat { background:var(--paper); border:1px solid var(--line); padding:14px 16px; }
+    .stat b { display:block; font-family:'Cormorant Garamond',serif; font-weight:500; font-size:36px; color:var(--olive); line-height:1; }
+    .stat span { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+    .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+    .toolbar input, .toolbar select { padding:9px 10px; font:inherit; border:1px solid var(--line); background:var(--paper); }
+    .toolbar input { flex:1; min-width:180px; }
+    .table-wrap { overflow-x:auto; background:var(--paper); border:1px solid var(--line); }
+    table { width:100%; border-collapse:collapse; min-width:820px; }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { font-weight:500; font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); background:#f3ede1; position:sticky; top:0; }
+    tr:last-child td { border-bottom:0; }
+    .tag { display:inline-block; padding:2px 8px; font-size:12px; border-radius:20px; white-space:nowrap; }
+    .yes { background:#e3e7cc; color:#3f4a12; } .no { background:#f1ddd3; color:#7a3418; }
+    .allergy { color:#8a3c1c; font-weight:400; }
+    .muted { color:var(--muted); }
+    .del { background:none; color:var(--muted); font-size:18px; padding:0 4px; }
+    .del:hover { background:none; color:#a2452a; }
+    .empty { text-align:center; padding:40px; color:var(--muted); }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+<header>
+  <p>только для молодожёнов</p>
+  <h1>Ответы гостей</h1>
+</header>
+
+<div class="wrap">
+  <form class="login" id="login">
+    <p>Введите пароль, чтобы посмотреть анкеты</p>
+    <input type="password" id="pw" autocomplete="current-password" placeholder="Пароль" autofocus>
+    <p class="err" id="err"></p>
+    <button type="submit">Войти</button>
+  </form>
+
+  <div id="panel" hidden>
+    <div class="stats" id="stats"></div>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Поиск по имени, аллергиям…">
+      <select id="filter">
+        <option value="all">Все ответы</option>
+        <option value="coming">Придут</option>
+        <option value="no">Не придут</option>
+        <option value="allergy">С аллергией</option>
+        <option value="transfer">Нужен трансфер</option>
+        <option value="overnight">Остаются на ночь</option>
+      </select>
+      <button type="button" id="refresh" class="btn--ghost btn">Обновить</button>
+      <button type="button" id="csv">Скачать CSV</button>
+      <button type="button" id="logout" class="btn--ghost btn">Выйти</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>#</th><th>Гость</th><th>Ответ</th><th>Спутник</th><th>Аллергии</th>
+          <th>Трансфер</th><th>Ночёвка</th><th>Комментарий</th><th>Когда</th><th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const KEY = 'svadba-admin';
+  let token = sessionStorage.getItem(KEY) || '';
+  let data = [];
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const ATT = { yes: 'Придёт', plus_one: 'Придёт +1', no: 'Не придёт' };
+  const YN = { yes: 'да', no: 'нет', '': '—' };
+  const coming = (r) => r.attendance !== 'no';
+  const guests = (r) => r.attendance === 'plus_one' ? 2 : r.attendance === 'yes' ? 1 : 0;
+  const fmt = (iso) => new Date(iso).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+
+  async function api(method = 'GET', query = '') {
+    const res = await fetch('/api/rsvps' + query, { method, headers: { Authorization: 'Bearer ' + token } });
+    if (res.status === 401) throw new Error('401');
+    if (!res.ok) throw new Error('Ошибка сервера');
+    return res.json();
+  }
+
+  async function load() {
+    try {
+      data = (await api()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      sessionStorage.setItem(KEY, token);
+      $('login').hidden = true;
+      $('panel').hidden = false;
+      render();
+    } catch (e) {
+      sessionStorage.removeItem(KEY);
+      $('panel').hidden = true;
+      $('login').hidden = false;
+      $('err').textContent = e.message === '401' ? (token ? 'Неверный пароль' : '') : e.message;
+    }
+  }
+
+  function filtered() {
+    const q = $('q').value.trim().toLowerCase();
+    const f = $('filter').value;
+    return data.filter((r) => {
+      if (f === 'coming' && !coming(r)) return false;
+      if (f === 'no' && coming(r)) return false;
+      if (f === 'allergy' && !r.allergies) return false;
+      if (f === 'transfer' && r.transfer !== 'yes') return false;
+      if (f === 'overnight' && r.overnight !== 'yes') return false;
+      if (q && ![r.name, r.plusOneName, r.allergies, r.comment].join(' ').toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function render() {
+    const c = data.filter(coming);
+    const stat = (n, label) => `<div class="stat"><b>${n}</b><span>${label}</span></div>`;
+    $('stats').innerHTML =
+      stat(data.length, 'анкет') +
+      stat(c.reduce((s, r) => s + guests(r), 0), 'гостей придёт') +
+      stat(data.length - c.length, 'не придут') +
+      stat(c.filter((r) => r.allergies).length, 'с аллергией') +
+      stat(c.filter((r) => r.transfer === 'yes').reduce((s, r) => s + guests(r), 0), 'чел. на трансфер') +
+      stat(c.filter((r) => r.overnight === 'yes').reduce((s, r) => s + guests(r), 0), 'чел. на ночёвку');
+
+    const rows = filtered();
+    $('rows').innerHTML = rows.length ? rows.map((r, i) => `
+      <tr>
+        <td class="muted">${rows.length - i}</td>
+        <td><b>${esc(r.name)}</b></td>
+        <td><span class="tag ${coming(r) ? 'yes' : 'no'}">${ATT[r.attendance] || esc(r.attendance)}</span></td>
+        <td>${esc(r.plusOneName) || '<span class="muted">—</span>'}</td>
+        <td class="${r.allergies ? 'allergy' : 'muted'}">${esc(r.allergies) || '—'}</td>
+        <td>${YN[r.transfer] ?? '—'}</td>
+        <td>${YN[r.overnight] ?? '—'}</td>
+        <td>${esc(r.comment) || '<span class="muted">—</span>'}</td>
+        <td class="muted">${fmt(r.createdAt)}</td>
+        <td><button class="del" data-id="${esc(r.id)}" title="Удалить (например, дубль)">×</button></td>
+      </tr>`).join('') : `<tr><td colspan="10" class="empty">${data.length ? 'Ничего не найдено' : 'Пока никто не ответил'}</td></tr>`;
+  }
+
+  function csv() {
+    const head = ['ФИО', 'Ответ', 'Спутник', 'Аллергии', 'Трансфер', 'Ночёвка', 'Комментарий', 'Дата'];
+    const cell = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const lines = [head, ...data.map((r) => [r.name, ATT[r.attendance], r.plusOneName, r.allergies, YN[r.transfer], YN[r.overnight], r.comment, fmt(r.createdAt)])]
+      .map((row) => row.map(cell).join(';'));
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'gosti-maria-maxim.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  $('login').addEventListener('submit', (e) => { e.preventDefault(); token = $('pw').value; load(); });
+  $('q').addEventListener('input', render);
+  $('filter').addEventListener('change', render);
+  $('refresh').addEventListener('click', load);
+  $('csv').addEventListener('click', csv);
+  $('logout').addEventListener('click', () => { token = ''; sessionStorage.removeItem(KEY); $('pw').value = ''; load(); });
+  $('rows').addEventListener('click', async (e) => {
+    const id = e.target.dataset.id;
+    if (!id) return;
+    const r = data.find((x) => x.id === id);
+    if (!confirm(`Удалить анкету «${r?.name}»? Это нельзя отменить.`)) return;
+    await api('DELETE', '?id=' + encodeURIComponent(id));
+    load();
+  });
+
+  if (token) load();
+})();
+</script>
+</body>
+</html>

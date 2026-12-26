@@ -1,0 +1,13 @@
+{
+  "name": "svadba-maria-maxim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Сайт-приглашение на свадьбу Марии и Максима (18.07.2027)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
