@@ -493,6 +493,18 @@ body {
 .thanks__big { font-size: 48px; margin: 0; }
 .thanks p { margin: 0 0 14px; }
 
+/* ---------- контакты ---------- */
+.contact-phone {
+  display: inline-block;
+  margin-top: 4px;
+  font-family: var(--serif);
+  font-size: clamp(28px, 8vw, 34px);
+  line-height: 1.2;
+  color: var(--olive);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 /* ---------- финал ---------- */
 .final { padding-top: 60px; padding-bottom: 50px; }
 .final__kicker { font-size: 40px; margin: 0; line-height: 1; }
