@@ -4,7 +4,7 @@
   // ===== настройки, которые легко поменять =====
   const CONFIG = {
     weddingStart: '2027-07-18T15:30:00+03:00', // время сбора гостей (Минск, UTC+3)
-    chatUrl: 'https://t.me/', // TODO: ссылка-приглашение в Telegram-чат
+    chatUrl: 'https://t.me/+puZeb-E21nYzYWMy', // ссылка-приглашение в Telegram-чат
   };
 
   const $ = (s, root = document) => root.querySelector(s);
